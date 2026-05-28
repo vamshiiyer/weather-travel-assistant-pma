@@ -1,26 +1,249 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand-primary: #4F7CFF;
+  --color-brand-secondary: #7C5CFF;
+  --color-weather-sunny: #FFB457;
+  --color-weather-rainy: #64748b;
+  --color-weather-snowy: #5EEAD4;
+  --color-weather-stormy: #7C5CFF;
+  
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #080A10;
+  --foreground: #ffffff;
+  
+  --glass-bg: rgba(15, 23, 42, 0.68); /* Premium iOS style dark glass cards */
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: rgba(0, 0, 0, 0.55);
+  
+  --ambient-orb-1: rgba(79, 124, 255, 0.06); /* Reduced Intensity */
+  --ambient-orb-2: rgba(124, 92, 255, 0.06);  /* Reduced Intensity */
+}
+
+.dark {
+  --background: #080A10;
+  --foreground: #ffffff;
+  
+  --glass-bg: rgba(15, 23, 42, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: rgba(0, 0, 0, 0.6);
+  
+  --ambient-orb-1: rgba(79, 124, 255, 0.08); /* Reduced Intensity */
+  --ambient-orb-2: rgba(124, 92, 255, 0.08);  /* Reduced Intensity */
+}
+
+/* Custom High Contrast Text Utilities */
+@utility text-primary {
+  color: #FFFFFF !important;
+}
+
+@utility text-secondary {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+@utility text-muted {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+@utility text-label {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+  overflow-x: hidden;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Ambient dynamic backdrop orbs: higher blurs for soft blend */
+.ambient-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(180px); /* Softened from 140px to 180px */
+  animation: float 30s infinite alternate ease-in-out;
+}
+
+.orb-1 {
+  width: 55vw;
+  height: 55vw;
+  max-width: 650px;
+  max-height: 650px;
+  background: var(--ambient-orb-1);
+  top: -15%;
+  left: -15%;
+  animation-duration: 25s;
+}
+
+.orb-2 {
+  width: 65vw;
+  height: 65vw;
+  max-width: 750px;
+  max-height: 750px;
+  background: var(--ambient-orb-2);
+  bottom: -15%;
+  right: -10%;
+  animation-duration: 35s;
+  animation-delay: -6s;
+}
+
+.orb-3 {
+  width: 45vw;
+  height: 45vw;
+  max-width: 550px;
+  max-height: 550px;
+  background: rgba(99, 102, 241, 0.03); /* Soft Indigo Accent */
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation-duration: 40s;
+  animation-delay: -12s;
+}
+
+/* Glassmorphism: Deep slate glass panels (rgba(15,23,42,0.68)) + blur(18px) */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 40px -10px var(--glass-shadow);
+  border-radius: 1.875rem;
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px -8px var(--glass-shadow);
+  border-radius: 1.875rem;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Rounded Pill search input styling */
+.glass-input {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  outline: none;
+  border-radius: 9999px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(79, 124, 255, 0.5);
+  box-shadow: 0 0 20px rgba(79, 124, 255, 0.15);
+}
+
+/* Animations */
+@keyframes float {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(20px, -35px) scale(1.06) rotate(90deg);
+  }
+  66% {
+    transform: translate(-10px, 10px) scale(0.94) rotate(200deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(360deg);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 10s infinite alternate ease-in-out;
+}
+
+/* Weather-specific backdrops mapping */
+.weather-theme-sunny {
+  --ambient-orb-1: rgba(251, 191, 36, 0.05); /* Soft amber */
+  --ambient-orb-2: rgba(239, 68, 68, 0.02); /* Soft warm red */
+}
+
+.weather-theme-rainy {
+  --ambient-orb-1: rgba(148, 163, 184, 0.12);
+  --ambient-orb-2: rgba(79, 124, 255, 0.08);
+}
+
+.weather-theme-snowy {
+  --ambient-orb-1: rgba(94, 234, 212, 0.12); /* 50% Lowered Intensity */
+  --ambient-orb-2: rgba(224, 242, 254, 0.1);
+}
+
+.weather-theme-stormy {
+  --ambient-orb-1: rgba(124, 92, 255, 0.14); /* 50% Lowered Intensity */
+  --ambient-orb-2: rgba(94, 234, 212, 0.08);
+}
+
+/* Custom layout typography helpers */
+.text-xxs {
+  font-size: 0.69rem;
+}
+.text-xxs-bold {
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+.text-xxxs {
+  font-size: 0.62rem;
+}
+
+/* Styled Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
 }
